@@ -68,9 +68,10 @@
     const resetBtn = document.getElementById('resetBtn');
     const joystick = document.getElementById('joystick');
     const stick = document.getElementById('stick');
+    const startBtn = document.getElementById('startBtn');
 
     let scene, camera, renderer, clock, player, sun, water, audioCtx;
-    let started = false, soundOn = true, score = 0, dayClock = 0;
+    let started = false, gameReady = false, soundOn = true, score = 0, dayClock = 0;
     const crystals = [];
     const keys = new Set();
     const move = { x: 0, z: 0 };
@@ -145,10 +146,18 @@
     function pointerStart(e){cameraState.dragging=true;cameraState.px=e.clientX;cameraState.py=e.clientY;}
     function pointerMove(e){if(!cameraState.dragging)return;cameraState.yaw-=(e.clientX-cameraState.px)*.008;cameraState.pitch=clamp(cameraState.pitch+(e.clientY-cameraState.py)*.006,.18,.9);cameraState.px=e.clientX;cameraState.py=e.clientY;}
     function pointerEnd(){cameraState.dragging=false;}
-    rendererSetup();
+    startBtn.addEventListener('click',()=>{if(!gameReady){showToast('A ilha ainda está carregando...');return;} started=true;startLayer.classList.add('hidden');playTone(520,.16);showToast('Explore a ilha e encontre os cristais ✦');});
+    try {
+      rendererSetup();
+      gameReady = true;
+    } catch (error) {
+      console.error('Falha ao iniciar o mundo 3D', error);
+      started = false;
+      startLayer.classList.remove('hidden');
+      startBtn.textContent = 'Tentar novamente';
+      startLayer.querySelector('.tip').textContent = 'O navegador bloqueou o WebGL. Ative a aceleração gráfica e tente novamente.';
+    }
     function rendererSetup(){ buildScene(); animate(); }
-
-    document.getElementById('startBtn').addEventListener('click',()=>{started=true;startLayer.classList.add('hidden');playTone(520,.16);});
     soundBtn.addEventListener('click',()=>{soundOn=!soundOn;soundBtn.textContent=soundOn?'🔊 Som':'🔇 Mudo';});
     resetBtn.addEventListener('click',reset);
     addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
