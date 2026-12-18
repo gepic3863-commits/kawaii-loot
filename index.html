@@ -25,8 +25,11 @@
     .stat { padding:9px 12px; border-radius:13px; background:var(--glass); box-shadow:0 7px 22px rgba(27,65,88,.12); font-size:.86rem; font-weight:850; }
     .stat strong { color:#6654d7; }
     .help { position:absolute; left:50%; bottom:18px; transform:translateX(-50%); padding:10px 15px; border-radius:999px; background:rgba(255,255,255,.72); color:#395268; font-size:.82rem; font-weight:750; text-align:center; box-shadow:0 6px 22px rgba(27,65,88,.1); }
-    #joystick { position:absolute; left:22px; bottom:27px; width:132px; height:132px; display:none; pointer-events:auto; border-radius:50%; background:rgba(255,255,255,.23); border:1px solid rgba(255,255,255,.6); }
+    #joystick { position:absolute; left:22px; bottom:27px; width:132px; height:132px; display:block; pointer-events:auto; border-radius:50%; background:rgba(255,255,255,.23); border:1px solid rgba(255,255,255,.6); }
     #stick { position:absolute; left:36px; top:36px; width:60px; height:60px; border-radius:50%; background:rgba(111,93,231,.72); border:2px solid rgba(255,255,255,.8); box-shadow:0 8px 18px rgba(64,48,145,.25); }
+    .mobile-actions { position:absolute; right:22px; bottom:29px; display:flex; gap:10px; pointer-events:auto; }
+    .mobile-action { width:52px; height:52px; border:1px solid rgba(255,255,255,.75); border-radius:17px; background:var(--glass); color:var(--ink); box-shadow:0 8px 24px rgba(27,65,88,.15); font-size:1.35rem; font-weight:900; cursor:pointer; }
+    .mobile-action:active { transform:scale(.94); background:#eeeaff; }
     .modal-layer { position:fixed; inset:0; z-index:5; display:grid; place-items:center; padding:20px; background:rgba(28,52,71,.34); backdrop-filter:blur(7px); }
     .modal { width:min(540px,100%); padding:32px; border-radius:29px; background:rgba(255,255,255,.94); box-shadow:0 24px 80px rgba(19,47,68,.26); text-align:center; }
     .modal-layer.hidden { display:none; }
@@ -40,7 +43,7 @@
     @media (max-width:700px) {
       .topbar { top:11px; left:11px; right:11px; } .brand { padding:8px 10px; font-size:.88rem; } .brand-icon { width:27px; height:27px; }
       .icon-btn { padding:9px 10px; font-size:.8rem; } .stats { top:65px; left:11px; } .stat { padding:7px 9px; font-size:.76rem; }
-      #joystick { display:block; } .help { left:auto; right:14px; bottom:18px; transform:none; max-width:190px; font-size:.72rem; }
+      #joystick { left:14px; bottom:18px; transform:scale(.88); transform-origin:bottom left; } .mobile-actions { right:14px; bottom:20px; } .mobile-action { width:46px; height:46px; border-radius:15px; } .help { left:auto; right:14px; bottom:79px; transform:none; max-width:190px; font-size:.72rem; }
       .modal { padding:25px 21px; }
     }
   </style>
@@ -51,6 +54,7 @@
     <div class="topbar"><div class="brand"><span class="brand-icon">💎</span> Ilha dos Cristais</div><div class="top-actions"><button class="icon-btn" id="soundBtn" type="button">🔊 Som</button><button class="icon-btn" id="resetBtn" type="button">↻ Reiniciar</button></div></div>
     <div class="stats"><div class="stat">Cristais: <strong><span id="score">0</span>/12</strong></div><div class="stat">Área: <strong>Ilha Livre</strong></div><div class="stat">Tempo: <strong id="timeLabel">Dia</strong></div></div>
     <div id="joystick"><div id="stick"></div></div>
+    <div class="mobile-actions" aria-label="Controles da câmera"><button class="mobile-action" id="turnLeft" type="button" aria-label="Girar câmera para a esquerda">↶</button><button class="mobile-action" id="turnRight" type="button" aria-label="Girar câmera para a direita">↷</button></div>
     <div class="help">WASD / setas para andar · arraste para olhar · encontre os cristais ✦</div>
   </div>
   <div class="modal-layer" id="startLayer"><div class="modal"><div style="font-size:3.2rem">🌴💎🌊</div><h1>Ilha dos Cristais</h1><p>Explore uma ilha colorida em mundo aberto, passeie entre árvores e lagoas e encontre os 12 cristais escondidos.</p><button class="primary" id="startBtn" type="button" onclick="document.getElementById('startLayer').classList.add('hidden')">Entrar na ilha</button><div class="tip">No celular, use o joystick e arraste a tela para girar a câmera.</div></div></div>
@@ -68,6 +72,8 @@
     const resetBtn = document.getElementById('resetBtn');
     const joystick = document.getElementById('joystick');
     const stick = document.getElementById('stick');
+    const turnLeft = document.getElementById('turnLeft');
+    const turnRight = document.getElementById('turnRight');
     const startBtn = document.getElementById('startBtn');
 
     let scene, camera, renderer, clock, player, sun, water, audioCtx;
@@ -170,6 +176,8 @@
     joystick.addEventListener('pointermove',(e)=>{if(e.pointerId===joyId)updateJoy(e);});
     joystick.addEventListener('pointerup',()=>{joyId=null;move.x=0;move.z=0;stick.style.transform='translate(0,0)';});
     function updateJoy(e){const r=joystick.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=35,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max;}stick.style.transform=`translate(${dx}px,${dy}px)`;move.x=dx/max;move.z=dy/max;}
+    turnLeft.addEventListener('click',()=>{cameraState.yaw-=.42;});
+    turnRight.addEventListener('click',()=>{cameraState.yaw+=.42;});
   </script>
 </body>
 </html>
